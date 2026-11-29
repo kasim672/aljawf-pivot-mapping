@@ -1,0 +1,30 @@
+# Al-Jawf center-pivot mapping — pinned dependencies (verified)
+#
+# One environment for everything:
+# The geo stack below is present in BOTH .venv-geo and .venv (torch env).
+# Added scikit-image==0.26.0 to .venv so `pytest tests/` now passes
+# under .venv as well as .venv-geo (see docs/test_output.txt).
+# Versions below are the ones verified in both environments.
+#
+# GEO STACK — acquisition, detection, temporal analysis, review package, tests
+rasterio==1.4.4
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.7.2
+xarray==2026.9.0
+odc-stac==0.5.3
+pystac-client==0.9.1
+planetary-computer==1.0.0
+dask==2026.8.0
+scipy==1.17.1
+scikit-image==0.26.0
+numpy==2.4.6
+pandas==3.1.0
+matplotlib==3.11.2
+PyYAML==6.0.3
+
+# TORCH-ONLY EXTRAS (.venv) — segmentation models (training needs reviewed labels)
+torch==2.11.0+cu128
+segmentation-models-pytorch==0.6.0
+transformers==5.22.1
+timm==1.0.30

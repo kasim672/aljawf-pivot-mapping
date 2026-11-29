@@ -1,0 +1,8 @@
+  /tmp/p2skip/src/annotation/proposals.py:112: FutureWarning: `RegionProperties.equivalent_diameter` is deprecated starting in version 0.26 and will be removed in version 2.0. Use `RegionProperties.equivalent_diameter_area` instead. 
+    "equiv_diameter_m": prop.equivalent_diameter * cfg.pixel_size_m,
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_results_consistency.py:19: results/multiscene_per_scene.json not present
+SKIPPED [1] tests/test_results_consistency.py:27: results/multiscene_per_scene.json not present
+17 passed, 2 skipped, 11 warnings in 1.18s

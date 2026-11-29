@@ -1,0 +1,9 @@
+[
+  {
+    "year": 2025,
+    "date": "2025-03-19",
+    "scene_id": "S2A_MSIL2A_20250319T081631_R078_T37RDP_20250319T120304",
+    "valid_fraction": 0.5824,
+    "reason": "valid fraction below MIN_VALID (partial swath/no-data)"
+  }
+]

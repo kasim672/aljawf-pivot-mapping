@@ -1,0 +1,58 @@
+# Acquisition configuration for Al-Jawf center-pivot mapping
+# Data source: Microsoft Planetary Computer STAC
+
+stac:
+  url: "https://planetarycomputer.microsoft.com/api/stac/v1"
+  collection: "sentinel-2-l2a"
+  sign: "planetary_computer.sign_inplace"
+
+aoi:
+  geojson: "configs/aoi.geojson"
+  center_lat: 30.00
+  center_lon: 38.25
+  # UTM zone for 38.25E / 30N -> zone 37N -> EPSG:32637 (verified at runtime)
+  expected_epsg: 32637
+
+load:
+  resolution_m: 10
+  bands: ["B02", "B03", "B04", "B08", "B11", "B12", "SCL"]
+  dask_chunks: 1024
+  scheduler: "threads"
+  # Read only the AOI window (bbox intersection) because the network is slow.
+
+years: [2019, 2020, 2021, 2022, 2023, 2024, 2025]
+
+composite:
+  # ASSUMPTION: Jan-Mar is the winter crop growing/peak-greenness window in Al-Jawf.
+  # To be confirmed by docs/literature_review.md crop calendar.
+  window_months: [1, 2, 3]
+  max_scenes: 6
+  cloud_sort: true           # pick the least-cloudy scenes
+  reducer: "median"
+
+ndvi_percentile:
+  percentile: 90
+  max_scenes_per_month: 1
+  bands: ["B04", "B08", "SCL"]
+
+scl:
+  # Sentinel-2 Scene Classification Layer classes to DROP (mask out):
+  #   3 = Cloud shadows
+  #   8 = Cloud medium probability
+  #   9 = Cloud high probability
+  #  10 = Thin cirrus
+  # Kept: 4 (vegetation), 5 (bare soil), 6 (water), 7 (unclassified), 11 (snow/ice),
+  #       2 (dark area), 1 (saturated/defective) -- only cloud/shadow classes dropped
+  #       to avoid over-masking bright bare desert soil (common misclass as cloud).
+  drop_classes: [3, 8, 9, 10]
+
+offset:
+  # Sentinel-2 processing baseline 04.00 (effective 2022-01-25) introduced a
+  # radiometric offset: DN values are shifted by +1000. Harmonize older data by
+  # subtracting 1000 (BOA_ADD_OFFSET = -1000) for items with s2:processing_baseline >= 04.00.
+  # Source: ESA Sentinel-2 Products Specification / Copernicus:
+  #   https://sentinels.copernicus.eu/web/sentinel/-/copernicus-sentinel-2-major-products-upgrade-upcoming
+  #   https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a (harmonization note)
+  baseline_threshold: 4.00
+  boa_add_offset: -1000
+  scale: 10000  # DN -> reflectance (0..1)

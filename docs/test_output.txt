@@ -1,0 +1,31 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.8, pytest-9.2.0, pluggy-1.7.0 -- <repo>/../.venv/bin/python
+cachedir: .pytest_cache
+rootdir: <repo>
+plugins: anyio-4.15.1, hydra-core-1.3.8
+collecting ... collected 22 items
+
+tests/test_corrections.py::test_needs_offset_boundary PASSED             [  4%]
+tests/test_corrections.py::test_apply_offset_subtracts_1000_only_for_new_baseline PASSED [  9%]
+tests/test_corrections.py::test_offset_does_not_mutate_input PASSED      [ 13%]
+tests/test_corrections.py::test_dn_to_reflectance PASSED                 [ 18%]
+tests/test_corrections.py::test_scl_masking PASSED                       [ 22%]
+tests/test_corrections.py::test_ndvi PASSED                              [ 27%]
+tests/test_detector.py::test_known_circle_area_in_utm PASSED             [ 31%]
+tests/test_detector.py::test_circularity_perfect_circle_near_one PASSED  [ 36%]
+tests/test_detector.py::test_circularity_filter_rejects_line PASSED      [ 40%]
+tests/test_detector.py::test_two_touching_circles_split PASSED           [ 45%]
+tests/test_multiscene_dedupe.py::test_same_acquisition_two_baselines_keeps_newest PASSED [ 50%]
+tests/test_multiscene_dedupe.py::test_acquisition_key_drops_processing_time PASSED [ 54%]
+tests/test_results_consistency.py::test_no_duplicate_acquisition_within_year PASSED [ 59%]
+tests/test_results_consistency.py::test_accepted_scenes_meet_coverage_rule PASSED [ 63%]
+tests/test_split_metrics.py::test_block_split_no_leakage PASSED          [ 68%]
+tests/test_split_metrics.py::test_block_split_rough_proportions PASSED   [ 72%]
+tests/test_split_metrics.py::test_pixel_metrics_perfect PASSED           [ 77%]
+tests/test_split_metrics.py::test_pixel_metrics_half PASSED              [ 81%]
+tests/test_split_metrics.py::test_object_metrics_matching PASSED         [ 86%]
+tests/test_train_cli.py::test_checkpoint_and_output_dirs PASSED          [ 90%]
+tests/test_train_cli.py::test_cli_flags_exist PASSED                     [ 95%]
+tests/test_train_cli.py::test_segformer_variants_differ PASSED           [100%]
+
+============================== 22 passed in 6.19s ==============================
