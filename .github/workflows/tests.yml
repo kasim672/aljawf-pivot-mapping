@@ -15,7 +15,7 @@ jobs:
       - name: Install geo dependencies and CPU torch
         run: |
           python -m pip install --upgrade pip
-          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           pip install rasterio geopandas shapely pyproj xarray odc-stac pystac-client planetary-computer dask scipy scikit-image numpy pandas matplotlib pyyaml segmentation-models-pytorch pytest
       - name: Run tests (tests that need downloaded data or rasters skip when files are absent)
         run: python -m pytest tests -v -rs
