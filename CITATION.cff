@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Al-Jawf center-pivot mapping: candidate detection, multi-scene stability and a label-ready segmentation pipeline"
+type: software
+authors:
+  - family-names: Ghanchi
+    given-names: Kasim
+license: MIT
+repository-code: "https://github.com/kasim672/aljawf-center-pivot-mapping"
+date-released: "2026-11-29"

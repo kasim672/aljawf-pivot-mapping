@@ -1,0 +1,86 @@
+[
+ {
+  "file": "2019_2019-02-22_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2019_2019-04-03_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2019_2019-04-10_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2020_2020-02-17_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2020_2020-03-08_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2020_2020-04-22_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2021_2021-02-26_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2021_2021-03-10_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2021_2021-03-28_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2022_2022-02-08_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2022_2022-03-13_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2022_2022-03-28_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2023_2023-02-28_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2023_2023-03-08_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2023_2023-03-18_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2024_2024-02-08_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2024_2024-02-11_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2024_2024-04-18_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2025_2025-03-02_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2025_2025-03-12_ndvi.npz",
+  "nan_fraction": 0.0
+ },
+ {
+  "file": "2025_2025-03-16_ndvi.npz",
+  "nan_fraction": 0.0
+ }
+]

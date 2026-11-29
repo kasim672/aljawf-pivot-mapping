@@ -1,0 +1,20 @@
+{
+  "model": "unet",
+  "device": "cpu",
+  "epochs": 3,
+  "dataset": "SYNTHETIC circles (smoke test, NOT a research result)",
+  "pixel_metrics": {
+    "iou": 0.22802409020941816,
+    "dice": 0.3713674544780838,
+    "precision": 0.22837525667277855,
+    "recall": 0.9933017024700908,
+    "tp": 7118.0,
+    "fp": 24050.0,
+    "fn": 48.0
+  },
+  "object_metrics_iou50": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+  }
+}
