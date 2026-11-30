@@ -71,3 +71,23 @@ water use and should not be quoted as such.
 ## 6. Synthetic segmentation smoke test
 `results/seg_synthetic_*.json` show the code and metrics run on synthetic circles
 (CPU, 3 and 2 epochs). The metrics are not a research result.
+
+## Additional figures
+
+The first three figures come from the first single-scene run (2019, 2023 and 2025 only, one scene each). The scene dates and counts of that run differ from the 3-scene medians in the tables above, so they are kept only as the record of the first run.
+
+![annual count, first run](figures/annual_count.png)
+
+Figure A. Candidate count of the first single-scene run for 2019, 2023 and 2025 (311, 175 and 144). Unvalidated detector output. Source: `src/temporal_analysis/analyze.py`.
+
+![annual area, first run](figures/annual_area.png)
+
+Figure B. Candidate area of the same run (4,087.2, 3,119.3 and 2,475.7 ha, read from `results/annual_summary.csv`). Unvalidated detector output.
+
+![change 2019 to 2025, first run](figures/change_2019_2025.png)
+
+Figure C. Count (left axis) and area (right axis) of the same three scenes on one plot. The straight lines between 2019, 2023 and 2025 are not observations for the missing years.
+
+![annual multi-scene](figures/annual_multiscene.png)
+
+Figure D. Candidate count (left) and area (right) per year: median of 3 February-April scenes with the min-max band, and the first-run single scene as a cross. Source: `src/temporal_analysis/figures_round2.py`, `results/annual_summary_multiscene.csv`.

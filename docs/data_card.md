@@ -9,8 +9,19 @@
 | Scenes listed | 1207 scenes 2019-2025 (availability scan, all cloud levels) | `data/availability.csv` |
 | Scenes processed | 21 accepted Feb-Apr scenes (3 per year) | `results/multiscene_per_scene.json` |
 | Bands used | B04, B08, SCL (plus B02, B03 once per year for quicklooks) | `src/acquisition/multiscene_detect.py` |
+| Cached 6-band scenes | 7 scenes, one per year 2019-2025 (least cloudy accepted scene, `rank_in_year` = 0; 2023-02-28 is the reference scene). `data/processed/s2_<date>.tif`: 7 uint16 bands (B02, B03, B04, B08, B11, B12, SCL), 1005 x 1010 px, deflate, 6.7-7.0 MB each, 48.2 MB in total. Offset removed for baseline >= 04.00. Git-ignored. | `src/acquisition/cache_scenes.py` |
 | Country outlines | Natural Earth 110m admin-0 countries (public domain), cached in `data/cache/`, used only in `maps/study_area.png` | `src/temporal_analysis/overview.py` |
 | Reference literature value | Lopez Valencia et al. 2020 (HESS), 5.56 BCM and 2494 km2 for Al Jawf 2015 | `docs/literature_review.md` |
+
+## How the data were obtained
+
+The scenes are read from the Planetary Computer STAC API by `src/acquisition/fetch.py`, `src/acquisition/multiscene_detect.py` and `src/acquisition/cache_scenes.py`; no archive is downloaded. The seven cached scenes are 6.7 to 7.0 MB each, 48.2 MB in total. Setting the environment variable `DOWNLOAD_LOG` makes `cache_scenes.py` append the size and SHA-256 checksum of each scene to a local file. Caching the seven scenes took 4.5 minutes and building the chips 1.4 seconds on the machine described in `docs/reproducibility.md`; no GPU was used.
+
+## Deferred downloads
+
+| Item | Size | Licence | Manual steps |
+|---|---|---|---|
+| Public labelled center-pivot dataset, Zenodo record 10046320 | 9.1 GB | CC BY 4.0 | Not downloaded because of its size. Download the record files from <https://zenodo.org/records/10046320> with `src/common/download.py` (`download(url, dest, expected_size=..., md5=...)`) using the sizes and checksums listed on the record page. |
 
 ## Processing baselines and offsets
 Baselines in the processed scenes range from 02.12 (2019-2021) to 05.11 (2025).

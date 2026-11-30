@@ -48,6 +48,7 @@ Lopez Valencia et al. (2020) estimated that more than 90 % of agriculture in Al 
 | Availability | 1,207 scenes for 2019-2025 at all cloud levels (`data/availability.csv`) |
 | Processed | 21 scenes: the 3 least cloudy distinct acquisitions per year between 1 February and 30 April |
 | Bands used | B04, B08 and SCL for detection; B02 and B03 for quicklooks |
+| Cached 6-band scenes | 7 scenes (one per year, 48.2 MB), bands B02, B03, B04, B08, B11, B12 and SCL, for chip building (`src/acquisition/cache_scenes.py`, git-ignored) |
 
 Processing baselines range from 02.12 (2019-2021 scenes) to 05.11 (2025 scenes). Baseline 04.00 and later (effective 2022-01-25) adds an offset of +1000 to reflectance digital numbers. The code subtracts 1000 and clips at 0 for those scenes (`src/preprocessing/s2_corrections.py`, `tests/test_corrections.py`). Details and known data issues are in `docs/data_card.md`.
 
@@ -136,17 +137,31 @@ Threats to validity. Scene dates differ within a season, so phenology and method
 
 ## Reproducibility
 
-Hardware used: NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores. The detection stages are CPU and network bound and do not use the GPU. Setup: `uv pip install -r requirements.txt` or `pip install -r requirements.txt`. The scripts assume two environments, `../.venv-geo` and `../.venv`, as in `scripts/run_all.sh`; either environment runs the tests.
+Hardware used: NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores. The detection stages are CPU and network bound and do not use the GPU. Setup: `uv pip install -r requirements.txt` or `pip install -r requirements.txt`. Two environments were used (a geospatial stack and a PyTorch stack); activate the one you need before running the commands below. `scripts/run_all.sh` uses `python` from the active environment, or the interpreters named in `PYTHON` and `TORCH_PYTHON`. Either environment runs the tests.
 
 ```bash
 bash scripts/run_all.sh                                           # all stages
-../.venv-geo/bin/python -m src.acquisition.multiscene_detect      # 21 scenes
-../.venv-geo/bin/python -m pytest tests -q                        # unit tests
+python -m src.acquisition.multiscene_detect      # 21 scenes
+python -m pytest tests -q                        # unit tests
+python -m src.acquisition.cache_scenes             # 7 six-band scenes, 48 MB
+python -m src.acquisition.cache_scenes --all-scenes  # all 21 scenes, about 145 MB
+python -m src.segmentation.build_chips            # needs a reviewed gpkg
 python -m src.segmentation.train_eval --model unet --epochs 3 \
     --checkpoint-dir checkpoints --output-dir results             # synthetic smoke test
+
+# After the review (no model has been trained yet). Models: unet (resnet34), segformer b0 or b2.
+python -m src.segmentation.train --model unet --batch-size 16 --steps 3000 --seed 0 \
+    --checkpoint-dir checkpoints --output-dir results/runs        # best.pt chosen on validation IoU; test evaluated once
+python -m src.segmentation.train --model segformer --variant b2 --batch-size 16 --steps 3000 --seed 0
+python -m src.segmentation.evaluate --checkpoint checkpoints/unet_resnet34_seed0/best.pt \
+    --split val --output-dir results/runs/unet_resnet34_seed0     # IoU, Dice, pixel and farm-level precision and recall
+python -m src.segmentation.infer --checkpoint checkpoints/unet_resnet34_seed0/best.pt \
+    --output-dir <folder outside the repository> --years 2019 2023  # mask GeoTIFFs, polygons, summary.csv
+python -m src.segmentation.summarise_predictions --predictions-dir <folder outside the repository> \
+    --output results/segmentation_annual_summary.csv              # per-year counts and area, spread over scenes and seeds
 ```
 
-Measured runtimes (development runs): about 60-90 s per scene for single-scene detection and about 1-2 min per scene for multi-scene detection, both limited by network reads. The test suite takes 1.6 s in `.venv-geo` (19 passed, 1 skipped) and 8.3 s in `.venv` (22 passed). Tests that need files under `results/`, PyTorch or `transformers` skip when those are absent. Full output: `docs/test_output.txt`. More detail: `docs/reproducibility.md`.
+Measured runtimes (development runs): about 60-90 s per scene for single-scene detection and about 1-2 min per scene for multi-scene detection, both limited by network reads. The test suite takes 5.0 s in the geospatial environment (52 passed, 5 skipped because PyTorch is absent there) and 15.3 s in the PyTorch environment (59 passed). Tests that need files under `results/`, PyTorch or `transformers` skip when those are absent. Full output: `docs/test_output.txt`. More detail: `docs/reproducibility.md`.
 
 ## Repository structure
 
@@ -158,20 +173,22 @@ docs/                    methodology, results, data card, literature review,
 figures/, maps/          figures and maps used in the documentation
 results/                 CSV, JSON, GeoJSON and the review GeoPackage
 scripts/run_all.sh       all stages in order
-src/acquisition/         scene search and detection
+src/acquisition/         scene search, detection and 6-band scene cache
 src/annotation/          candidate detector, block split, review package
 src/preprocessing/       offset correction and SCL masking
-src/segmentation/        models, metrics, synthetic data, training entry point
+src/segmentation/        models, metrics, synthetic data, chip builder, chip loader,
+                         training, evaluation, per-scene inference and summary
 src/temporal_analysis/   sensitivity, trajectories, figures
 tests/                   unit and consistency tests
 ```
 
 ## Planned work
 
-1. Review `results/review_2023.gpkg` in QGIS following `docs/annotation_guidelines.md`. Question: what are the precision and recall of the NDVI candidate detector against reviewed polygons?
-2. Build 6-band chips and masks from the reviewed polygons on the block split and train U-Net (ResNet-34) and SegFormer. Question: how well do the models segment pivots in held-out blocks, measured by IoU, Dice and farm-level precision and recall?
-3. Apply the trained models to 2019-2025 and repeat the within-season spread and sensitivity analysis. Question: is the count of a trained model more stable across the 3 scenes of one season than the NDVI detector?
-4. Compare the model-based trend with the candidate-detector trend, with uncertainty. Question: does the 2019-2025 change exceed the within-season spread?
+1. Review `results/review_2023.gpkg` in QGIS following the numbered steps in `docs/annotation_guidelines.md` (manual, estimated 3 to 4 h: set `review_status` to accepted, edited or rejected for each of the 175 polygons, set `status`, add missed pivots, save). `python -m src.segmentation.build_chips` stops with exit code 2 and an explanation while any polygon is still `proposed`. Question: what are the precision and recall of the NDVI candidate detector against reviewed polygons?
+2. Build 6-band chips and masks from the reviewed polygons on the block split and train U-Net (ResNet-34) and SegFormer (b0, b2). The scene cache (`src/acquisition/cache_scenes.py`), the chip builder (`src/segmentation/build_chips.py`: one 256 x 256 px chip per block with farms, pixels outside the block interior set to ignore, refuses polygons with `review_status = proposed`), the training script (`src/segmentation/train.py`), the evaluation script (`src/segmentation/evaluate.py`) and the per-scene inference script (`src/segmentation/infer.py`) are implemented and tested on synthetic chips with 2-step runs. No model has been trained on real labels. Training uses binary cross-entropy that excludes ignore pixels, an optional positive-class weight, mixed precision on CUDA, and picks the checkpoint by validation IoU only. The test split is evaluated once per run. Metrics are IoU, Dice, pixel precision and recall, and farm-level precision and recall at IoU >= 0.5 from connected components. Question: how well do the models segment pivots in held-out blocks?
+3. Apply the trained models to the 21 cached scenes of 2019-2025 with `src/segmentation/infer.py`, then summarise the per-scene `summary.csv` files with `src/segmentation/summarise_predictions.py` (implemented and tested on synthetic predictions): per-year count and area as the median over the 3 scenes, mean and standard deviation of that median across seeds, the within-season range, and the change from 2019 to 2025 beside the same quantities of the candidate detector. Question: is the count of a trained model more stable across the 3 scenes of one season than the NDVI detector?
+4. Compare the model-based trend with the candidate-detector trend, with uncertainty (the summary script prints both and states whether the change exceeds the largest within-season range). Question: does the 2019-2025 change exceed the within-season spread?
+5. Optional pre-training on a public labelled dataset. A Landsat-based center-pivot segmentation dataset for Brazil exists (Liu et al., 2023, ISPRS Journal of Photogrammetry and Remote Sensing, DOI 10.1016/j.isprsjprs.2023.10.007; Zenodo record 10046320, listed as CC BY 4.0, 9.1 GB, 30 m Landsat 5, 7 and 8). It has not been downloaded because of its size. Question: does pre-training on another region and sensor help with about 100 labelled farms?
 
 ## Citation
 

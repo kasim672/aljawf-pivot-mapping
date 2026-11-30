@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # Reproduce the Al-Jawf center-pivot pipeline.
-# Two envs: .venv-geo (geo stack) and .venv (torch). Adjust paths if needed.
+# Activate an environment with the geo stack first; set PYTHON to override the interpreter.
+# Step 5 needs PyTorch; use an environment that has both, or set TORCH_PYTHON.
 # Heavy steps use `choom -n 900` so the OOM killer targets this job, not the desktop.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-GEO=../.venv-geo/bin/python
-TORCH=../.venv/bin/python
+PY=${PYTHON:-python}
+GEO=$PY
+TORCH=${TORCH_PYTHON:-$PY}
 
 echo "[1/7] STAC availability (writes data/availability.csv)"
 choom -n 900 -- $GEO src/acquisition/fetch.py
