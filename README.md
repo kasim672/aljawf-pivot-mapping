@@ -1,7 +1,49 @@
 # Al-Jawf center-pivot mapping with Sentinel-2 (2019-2025)
 
 [![tests](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml)
-![licence MIT](https://img.shields.io/badge/licence-MIT-blue) ![python 3.11](https://img.shields.io/badge/python-3.11-blue) ![status: unreviewed candidates](https://img.shields.io/badge/labels-not%20yet%20reviewed-orange)
+![licence MIT](https://img.shields.io/badge/licence-MIT-blue) ![python 3.11](https://img.shields.io/badge/python-3.11-blue) ![status: partial results, labels not reviewed](https://img.shields.io/badge/status-partial%20results%2C%20labels%20not%20reviewed-orange)
+
+This repository measures how stable a transparent NDVI-based center-pivot detector is on Sentinel-2 scenes of Al-Jawf, Saudi Arabia, for 2019-2025. Counts from three scenes of one season differ by up to a factor of 1.92, and changing the NDVI threshold changes one scene's count by 45 to 124, so a single count cannot show a trend. The 175 candidate polygons of 2023 are packaged for a manual review in QGIS, which has not been done yet. Segmentation training (U-Net and SegFormer) waits for that review; the segmentation code has run on synthetic data only.
+
+## At a glance
+
+| Item | Value |
+|---|---|
+| Research question | How stable is the count of an NDVI candidate detector across scenes of one season and across threshold choices? |
+| Data | Sentinel-2 L2A, MGRS tile 37RDP, 10 x 10 km area, 1,207 scenes listed, 21 processed (3 per year, February-April) |
+| Methods | NDVI threshold, morphology, watershed, circularity filter; threshold grid; centroid trajectories; U-Net and SegFormer code (synthetic data only) |
+| Status | Detector results done; candidate polygons await manual review in QGIS; no model trained on real labels; no accuracy reported |
+| Hardware used | NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores; detection stages use CPU and network only |
+
+![overview](figures/overview.png)
+
+Overview figure: candidate counts and areas per year and scene, unreviewed detector output.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Abstract](#abstract) and [Key results](#key-results)
+- [Motivation](#motivation), [Contributions](#contributions)
+- [Study area and data](#study-area-and-data), [Methods](#methods)
+- [Results and discussion](#results-and-discussion), [Indicative water-use estimate](#indicative-water-use-estimate)
+- [Validity and limitations](#validity-and-limitations), [Reproducibility](#reproducibility)
+- [Repository structure](#repository-structure), [Planned work](#planned-work)
+- [Citation](#citation), [Acknowledgements](#acknowledgements), [Licence](#licence)
+
+## Quick start
+
+```bash
+git clone https://github.com/kasim672/aljawf-pivot-mapping.git
+cd aljawf-pivot-mapping
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build; needed only for segmentation
+pip install -r requirements.txt
+python src/acquisition/fetch.py                  # data: STAC availability table (needs network)
+python -m pytest -q -p no:cacheprovider          # tests
+python -m src.acquisition.multiscene_detect      # first experiment: 21 scenes, about 1-2 min per scene
+```
+
+`requirements.txt` pins `torch==2.11.0+cu128`; install it from the PyTorch wheel index as above, or skip PyTorch if you only need the detector. Segmentation training needs reviewed labels first (see [Planned work](#planned-work)).
 
 ## Abstract
 
@@ -20,8 +62,6 @@ All values are unreviewed detector output. No accuracy is reported because no re
 | Default-setting count change 2019 to 2025 | 144 - 162 = -18 | `results/sensitivity_note.txt` |
 | Centroid tracks / present in at most 2 of 7 years / in at least 5 | 504 / 330 / 69 | `results/trajectories.csv` |
 | Candidate polygons in the review package (2023) | 175, none reviewed | `results/review_2023.gpkg` |
-
-![overview](figures/overview.png)
 
 ## Motivation
 
