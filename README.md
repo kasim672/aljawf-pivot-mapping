@@ -1,6 +1,6 @@
 # Al-Jawf center-pivot mapping with Sentinel-2 (2019-2025)
 
-[![tests](https://github.com/kasim672/aljawf-center-pivot-mapping/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/aljawf-center-pivot-mapping/actions/workflows/tests.yml)
+[![tests](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml)
 ![licence MIT](https://img.shields.io/badge/licence-MIT-blue) ![python 3.11](https://img.shields.io/badge/python-3.11-blue) ![status: unreviewed candidates](https://img.shields.io/badge/labels-not%20yet%20reviewed-orange)
 
 ## Abstract
