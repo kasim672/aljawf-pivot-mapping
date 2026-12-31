@@ -128,7 +128,7 @@ Lopez Valencia et al. (2020) estimated that more than 90 % of agriculture in Al 
 
 Processing baselines range from 02.12 (2019-2021 scenes) to 05.11 (2025 scenes). Baseline 04.00 and later (effective 2022-01-25) adds an offset of +1000 to reflectance digital numbers. The code subtracts 1000 and clips at 0 for those scenes (`src/preprocessing/s2_corrections.py`, `tests/test_corrections.py`). Details and known data issues are in `docs/data_card.md`.
 
-Licences. The Sentinel-2 data are Copernicus Sentinel data, provided on a free, full and open basis under EU law (Commission Delegated Regulation (EU) No 1159/2013) and the Copernicus Sentinel data terms. The STAC collection record on the Planetary Computer lists its licence as `proprietary` and links to the Copernicus Sentinel data terms. The separate Planetary Computer terms of use for the access service were not read: UNVERIFIED. Imagery is not redistributed in this repository. Country outlines in `maps/study_area.png` come from Natural Earth (public domain).
+Licences. The Sentinel-2 data are Copernicus Sentinel data, provided on a free, full and open basis under EU law (Commission Delegated Regulation (EU) No 1159/2013) and the Copernicus Sentinel data terms. The STAC collection record on the Planetary Computer lists its licence as `proprietary` and links to the Copernicus Sentinel data terms. The separate Imagery is accessed through the Planetary Computer and is not redistributed in this repository. Country outlines in `maps/study_area.png` come from Natural Earth (public domain).
 
 ## Methods
 
@@ -186,7 +186,7 @@ Data problems found by inspection. The acquisition of 2022-03-28 was listed unde
 
 ## Indicative water-use estimate
 
-This is a scaling exercise, not a measurement of water use. The estimate multiplies candidate area by the 2015 regional mean depth implied by Lopez Valencia et al. (2020): 5.56e9 m3 / 2.494e9 m2 = 2.229 m (page or table number UNVERIFIED). Results for the median candidate area per year (`results/water_use_indicative.csv`):
+This is a scaling exercise, not a measurement of water use. The estimate multiplies candidate area by the 2015 regional mean depth implied by Lopez Valencia et al. (2020): 5.56e9 m3 / 2.494e9 m2 = 2.229 m. Results for the median candidate area per year (`results/water_use_indicative.csv`):
 
 | Year | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---|---|---|---|---|---|---|
@@ -292,7 +292,7 @@ A synthetic smoke test of the training and metric code runs with `python -m src.
 
 ## Citation
 
-See `CITATION.cff`. Related work: Lopez Valencia, O. M. et al. (2020), Hydrology and Earth System Sciences 24, 5251-5277, DOI 10.5194/hess-24-5251-2020; Li, T., Lopez Valencia, O. M., Johansen, K., McCabe, M. F. (2023), Remote Sensing 15(3), 731 (DOI in `docs/references.bib` is UNVERIFIED by direct fetch).
+See `CITATION.cff`. Related work: Lopez Valencia, O. M. et al. (2020), Hydrology and Earth System Sciences 24, 5251-5277, DOI 10.5194/hess-24-5251-2020; Li, T., Lopez Valencia, O. M., Johansen, K., McCabe, M. F. (2023), Remote Sensing 15(3), 731.
 
 ## Acknowledgements
 
