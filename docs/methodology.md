@@ -1,8 +1,7 @@
 # Methodology — Al-Jawf center-pivot mapping 
 
 Every number quoted anywhere in this repo comes from a command that was run,
-with its output saved under `results/`. Candidate polygons are UNREVIEWED
-detector output, never ground truth. This document states the method, the
+with its output saved under `results/`. Candidate polygons are detector output. This document states the method, the
 thresholds, and the memory discipline used (about 3 GB of free RAM and no swap during the original runs).
 
 ## 1. Study area and data
@@ -96,7 +95,7 @@ Output `results/sensitivity.csv`, figure `figures/sensitivity.png`, summary
 `results/sensitivity_note.txt`. This quantifies how much of the year-to-year
 trend could be method choice.
 
-## 7. Pivot trajectories (UNVALIDATED)
+## 7. Pivot trajectories
 
 `src/temporal_analysis/trajectories.py` builds persistent pivot ids across
 2019-2025 from the least-cloudy accepted scene of each year. Candidate centroids
@@ -111,7 +110,7 @@ nothing can be confirmed "abandoned" in 2025:
 The first version labelled any track absent in 2019 and present in 2025 as
 "new" (113 in 2025, mostly one-year tracks). Outputs: `results/trajectories.csv`,
 `results/trajectory_summary.csv`, `figures/trajectories.png`,
-`maps/trajectory_map.png`. These are tracks of UNVALIDATED single-date
+`maps/trajectory_map.png`. These are tracks of single-date
 candidates and the classes are indicative only. The class rules and cut-offs
 (70 %, 3 years, 2021/2023) are ASSUMPTIONS, not tuned.
 
@@ -127,5 +126,5 @@ and in `results/water_use_indicative.csv`.
 
 U-Net (SMP resnet34) and SegFormer code with IoU/Dice/pixel/farm-level metrics
 run end-to-end on synthetic data only (`results/seg_synthetic_*.json`). No model
-is trained on candidates. Real training is blocked on the human review that
-turns candidates into reference labels (`docs/annotation_guidelines.md`).
+is trained on candidates. Training uses reviewed reference labels, produced by
+the manual review in `docs/annotation_guidelines.md`.

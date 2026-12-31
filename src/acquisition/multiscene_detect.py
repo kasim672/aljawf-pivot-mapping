@@ -214,5 +214,14 @@ def run(years=None):
     return df, stats
 
 
+def main(argv=None) -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("years", type=int, nargs="*", help="years to process (default: 2019-2025)")
+    args = ap.parse_args(argv)
+    run(args.years or None)
+
+
 if __name__ == "__main__":
-    run([int(a) for a in sys.argv[1:]] or None)
+    main()

@@ -16,6 +16,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install rasterio geopandas shapely pyproj xarray odc-stac pystac-client planetary-computer dask scipy scikit-image numpy pandas matplotlib pyyaml segmentation-models-pytorch pytest
+          pip install rasterio geopandas shapely pyproj xarray odc-stac pystac-client planetary-computer dask scipy scikit-image numpy pandas matplotlib pyyaml segmentation-models-pytorch transformers pytest
       - name: Run tests (tests that need downloaded data or rasters skip when files are absent)
         run: python -m pytest tests -v -rs

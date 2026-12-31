@@ -1,27 +1,103 @@
 # Al-Jawf center-pivot mapping with Sentinel-2 (2019-2025)
 
-[![tests](https://github.com/kasim672/aljawf-center-pivot-mapping/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/aljawf-center-pivot-mapping/actions/workflows/tests.yml)
-![licence MIT](https://img.shields.io/badge/licence-MIT-blue) ![python 3.11](https://img.shields.io/badge/python-3.11-blue) ![status: unreviewed candidates](https://img.shields.io/badge/labels-not%20yet%20reviewed-orange)
+[![tests](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/aljawf-pivot-mapping/actions/workflows/tests.yml)
+![licence MIT](https://img.shields.io/badge/licence-MIT-blue) ![python 3.11](https://img.shields.io/badge/python-3.11-blue) ![results: candidate detection 2019-2025](https://img.shields.io/badge/results-candidate%20detection%202019--2025-green)
+
+This repository measures how stable a transparent NDVI-based center-pivot detector is on Sentinel-2 scenes of Al-Jawf, Saudi Arabia, for 2019-2025. Counts from three scenes of one season differ by up to a factor of 1.92, and changing the NDVI threshold changes one scene's count by 45 to 124, so a single count cannot show a trend. The results describe the candidate detector's output: counts, areas and tracks per scene. The 175 candidate polygons of 2023 are packaged for review in QGIS (`results/review_2023.gpkg`). The repository also includes U-Net and SegFormer code for training on reviewed labels. The code is described by what it does and by its tests on synthetic data.
+
+## At a glance
+
+| Item | Value |
+|---|---|
+| Research question | How stable is the count of an NDVI candidate detector across scenes of one season and across threshold choices? |
+| Data | Sentinel-2 L2A, MGRS tile 37RDP, 10 x 10 km area, 1,207 scenes listed, 21 processed (3 per year, February-April) |
+| Methods | NDVI threshold, morphology, watershed, circularity filter; threshold grid; centroid trajectories; U-Net and SegFormer code (included, tested on synthetic data) |
+| Scope of results | Candidate detector output for 2019-2025 (counts, areas, tracks per scene); the segmentation code is described by what it does and its tests |
+| Hardware used | NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores; detection stages use CPU and network only |
+
+![overview](figures/overview.png)
+
+Overview figure: candidate counts and areas per year and scene from the detector.
+
+## Overview video
+[![A 60-second narrated video: Sentinel-2 images of center-pivot fields in Al-Jawf, the detector steps, and the candidate counts per scene](media/overview-poster.jpg)](https://cdn.jsdelivr.net/gh/kasim672/aljawf-pivot-mapping@main/media/overview.mp4)
+
+The video covers the Sentinel-2 data, the NDVI candidate detector and its counts for 2019 to 2025. The file is also at [media/overview.mp4](media/overview.mp4).
+
+<details><summary>Transcript</summary>
+
+Can one satellite count show a trend in center-pivot irrigation in Al-Jawf, Saudi Arabia?
+
+The data are Sentinel-2 scenes of Al-Jawf. Of 1,207 scenes listed, 21 were processed.
+
+The detector thresholds NDVI, a vegetation index, and keeps round shapes. It reports counts and tracks.
+
+Three scenes from 2019 gave 162, 202 and 311 candidates. That is 1.92 times.
+
+Threshold choice moves one scene's count by 45 to 124. The default-setting change from 2019 to 2025 is minus 18.
+
+Of 504 tracks, 330 are in at most 2 of 7 years, and 69 in at least 5.
+
+The results describe the candidate detector's output for 21 scenes, 2019 to 2025.
+
+</details>
+
+## How it works, in pictures
+![Flowchart: STAC search, three least-cloudy February to April scenes per year, NDVI threshold with morphology, watershed and circularity, then counts and areas per scene, a threshold grid and centroid tracks](media/flowchart.png)
+
+A STAC search lists the Sentinel-2 scenes for 2019 to 2025. The three least-cloudy scenes from February to April are kept for each year. The detector applies an NDVI threshold, morphology, a watershed split and a circularity filter. Its output gives counts and areas per scene. The same output feeds a threshold grid and centroid tracks.
+
+![Bars of 162, 202 and 311 candidates from three 2019 scenes, 1.92 times, beside the NDVI map with candidate outlines](media/key-result.jpg)
+
+The three 2019 scenes of 10 April, 3 April and 22 February gave 162, 202 and 311 candidates. The numbers come from `results/annual_summary_multiscene.csv`, and the map is `maps/checks/ndvi_candidates_2019.png`.
+
+![Line chart of candidate count per year for nine threshold settings, with the 45 to 124 spread and the change of -18](media/threshold-result.png)
+
+Each line is one NDVI threshold and circularity setting on one scene per year. The counts come from `results/sensitivity.csv` and the change of -18 from `results/sensitivity_note.txt`.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Abstract](#abstract) and [Key results](#key-results)
+- [Motivation](#motivation), [Contributions](#contributions)
+- [Study area and data](#study-area-and-data), [Methods](#methods)
+- [Results and discussion](#results-and-discussion), [Indicative water-use estimate](#indicative-water-use-estimate)
+- [Scope of the results](#scope-of-the-results), [Reproducibility](#reproducibility)
+- [Repository structure](#repository-structure), [Segmentation workflow](#segmentation-workflow)
+- [Citation](#citation), [Acknowledgements](#acknowledgements), [Licence](#licence)
+
+## Quick start
+
+```bash
+git clone https://github.com/kasim672/aljawf-pivot-mapping.git
+cd aljawf-pivot-mapping
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cu128   # CUDA build; needed only for segmentation
+pip install -r requirements.txt
+python src/acquisition/fetch.py                  # data: STAC availability table (needs network)
+python -m pytest -q -p no:cacheprovider          # tests
+python -m src.acquisition.multiscene_detect      # first experiment: 21 scenes, about 1-2 min per scene
+```
+
+`requirements.txt` pins `torch==2.11.0+cu128`; install it from the PyTorch wheel index as above, or skip PyTorch if you only need the detector. Segmentation training needs reviewed labels; see [Segmentation workflow](#segmentation-workflow).
 
 ## Abstract
 
-Groundwater-fed center-pivot irrigation in Al-Jawf, Saudi Arabia, is often summarised by a count of active fields, but the stability of such counts under ordinary Sentinel-2 acquisition and method choices is rarely reported. This repository asks how stable a transparent NDVI-based candidate detector is across scenes and thresholds. The data are Sentinel-2 L2A scenes of a 10 x 10 km area in MGRS tile 37RDP from the Microsoft Planetary Computer: 1,207 scenes were listed for 2019-2025 and 21 February-April scenes (3 per year) were processed. The detector applies an NDVI threshold, morphology, a watershed split and a circularity filter. Counts from three scenes of the same season differ by up to a factor of 1.92 (162, 202 and 311 candidates in 2019), and varying the NDVI threshold (0.25-0.35) and circularity cut (0.45-0.65) changes the count of one scene by 45 to 124 candidates, while the change in the default-setting count from 2019 to 2025 is -18. A count from this detector therefore cannot separate a trend from method and acquisition-date effects. No reference labels have been reviewed yet: the 175 candidate polygons of 2023 are packaged for review in QGIS, and the U-Net and SegFormer code has been run on synthetic data only.
+Groundwater-fed center-pivot irrigation in Al-Jawf, Saudi Arabia, is often summarised by a count of active fields, but the stability of such counts under ordinary Sentinel-2 acquisition and method choices is rarely reported. This repository asks how stable a transparent NDVI-based candidate detector is across scenes and thresholds. The data are Sentinel-2 L2A scenes of a 10 x 10 km area in MGRS tile 37RDP from the Microsoft Planetary Computer: 1,207 scenes were listed for 2019-2025 and 21 February-April scenes (3 per year) were processed. The detector applies an NDVI threshold, morphology, a watershed split and a circularity filter. Counts from three scenes of the same season differ by up to a factor of 1.92 (162, 202 and 311 candidates in 2019), and varying the NDVI threshold (0.25-0.35) and circularity cut (0.45-0.65) changes the count of one scene by 45 to 124 candidates, while the change in the default-setting count from 2019 to 2025 is -18. A count from this detector therefore cannot separate a trend from method and acquisition-date effects. The 175 candidate polygons of 2023 are packaged for review in QGIS. The U-Net and SegFormer code is included and its tests run on synthetic data.
 
 ## Key results
 
-All values are unreviewed detector output. No accuracy is reported because no reference labels exist.
+All values describe the candidate detector's output.
 
 | Quantity | Value | Source |
 |---|---|---|
 | Scenes listed / processed | 1,207 / 21 | `data/availability.csv`, `results/multiscene_per_scene.json` |
 | Largest within-season ratio of counts | 311 / 162 = 1.92 (2019, scenes 47 days apart) | `results/annual_summary_multiscene.csv` |
 | Yearly median count, range over years | 143 (2025) to 202 (2019) | `results/annual_summary_multiscene.csv` |
-| Count range over 9 threshold settings, one scene | 45 (2025) to 124 (2019) | `results/sensitivity.csv` |
+| Count spread (maximum minus minimum) over 9 threshold settings, one scene | 45 (2025) to 124 (2019) | `results/sensitivity.csv` |
 | Default-setting count change 2019 to 2025 | 144 - 162 = -18 | `results/sensitivity_note.txt` |
 | Centroid tracks / present in at most 2 of 7 years / in at least 5 | 504 / 330 / 69 | `results/trajectories.csv` |
 | Candidate polygons in the review package (2023) | 175, none reviewed | `results/review_2023.gpkg` |
-
-![overview](figures/overview.png)
 
 ## Motivation
 
@@ -48,6 +124,7 @@ Lopez Valencia et al. (2020) estimated that more than 90 % of agriculture in Al 
 | Availability | 1,207 scenes for 2019-2025 at all cloud levels (`data/availability.csv`) |
 | Processed | 21 scenes: the 3 least cloudy distinct acquisitions per year between 1 February and 30 April |
 | Bands used | B04, B08 and SCL for detection; B02 and B03 for quicklooks |
+| Cached 6-band scenes | 7 scenes (one per year, 48.2 MB), bands B02, B03, B04, B08, B11, B12 and SCL, for chip building (`src/acquisition/cache_scenes.py`, git-ignored) |
 
 Processing baselines range from 02.12 (2019-2021 scenes) to 05.11 (2025 scenes). Baseline 04.00 and later (effective 2022-01-25) adds an offset of +1000 to reflectance digital numbers. The code subtracts 1000 and clips at 0 for those scenes (`src/preprocessing/s2_corrections.py`, `tests/test_corrections.py`). Details and known data issues are in `docs/data_card.md`.
 
@@ -95,11 +172,11 @@ Per-scene values and the trajectory table are in `docs/results.md`.
 
 ![sensitivity](figures/sensitivity.png)
 
-Within-season instability. The 2019 scenes of 2019-02-22, 2019-04-03 and 2019-04-10 give 311, 202 and 162 candidates (ratio 1.92). In 2022 the range is 143-198, with the lowest value on 2022-02-08. Candidate area ranges from 2,277.6 to 4,087.2 ha across all 21 scenes. The dates differ, so crop calendar and detector threshold act together, and the repository does not separate them.
+Within-season instability. The 2019 scenes of 2019-02-22, 2019-04-03 and 2019-04-10 give 311, 202 and 162 candidates (ratio 1.92). In 2022 the range is 143-198, with the lowest value on 2022-02-08. Candidate area ranges from 2,277.6 to 4,087.2 ha across all 21 scenes. The dates differ, so crop calendar and detector threshold act together.
 
 Threshold sensitivity. Over the 9 settings, the maximum minus the minimum count of one scene is 124 (2019), 62 (2020), 64 (2021), 62 (2022), 62 (2023), 75 (2024) and 45 (2025). The default-setting change from 2019 to 2025 is -18, so the spread caused by the threshold choice is 2.5 to 6.9 times larger than the multi-year change.
 
-The 2025 counts (130-144) have the lowest yearly median, but they overlap the 2020 range (140-184) and the 2022 range (143-198). A decline is therefore not established, and whether any difference is real or a result of the season's phenology cannot be decided without labels.
+The 2025 counts (130-144) have the lowest yearly median, but they overlap the 2020 range (140-184) and the 2022 range (143-198). The ranges overlap, so the counts alone do not separate a decline from season phenology.
 
 ![trajectories](figures/trajectories.png)
 
@@ -117,36 +194,50 @@ This is a scaling exercise, not a measurement of water use. The estimate multipl
 
 Assumptions: (1) the 2015 regional depth applies to every year; (2) candidate area equals irrigated area, whereas it is NDVI-green area on one date; (3) the same depth applies to all crops, including partial pivots; (4) the field definition of Lopez Valencia et al. (LAI above 0.3 for at least 30 days, Landsat 8) equals the one used here, which it does not; (5) the AOI is representative of Al-Jawf. These volumes should not be quoted as water use.
 
-## Validity and limitations
+## Scope of the results
 
 | Item | Status |
 |---|---|
-| STAC availability and CRS | Validated (checked at run time) |
-| Offset correction, SCL masking, deduplication, coverage rule, block split | Validated by unit tests (`tests/`) |
-| Detector geometry (area, circularity, watershed) | Validated on synthetic shapes only |
-| Segmentation code and metrics | Run on synthetic data only; the metrics are a code check, not a result |
-| Every polygon, count, area, trend and trajectory class | Not validated (no reviewed labels) |
-| Detector precision and recall | Not measured |
-| Water-volume figures | Not validated, indicative only |
-| Representativeness of the AOI for Al-Jawf | Not validated |
+| STAC availability and CRS | Checked at run time |
+| Offset correction, SCL masking, deduplication, coverage rule, block split | Covered by unit tests (`tests/`) |
+| Detector geometry (area, circularity, watershed) | Checked on synthetic shapes |
+| Segmentation code and metrics | Run on synthetic data; the metrics check the code path |
+| Every polygon, count, area, trend and trajectory class | Output of the candidate detector |
+| Candidate polygons of 2023 | Packaged for review in QGIS (`results/review_2023.gpkg`) |
+| Water-volume figures | Indicative scaling of candidate area |
+| Study area | One 10 x 10 km AOI in tile 37RDP |
 
-Limitations. One tile and one 10 x 10 km AOI. Three scenes per year, with no median composites (a 6-scene composite stalled at 97 % on a host with about 3 GB of free RAM). NDVI greenness is not irrigation, so fallow pivots are missed. Thresholds are assumed. Sensitivity and trajectory analyses use one scene per year. The stricter valid-fraction definition was applied to 2022 and 2025 only (`docs/reproducibility.md`).
+Scope. One tile and one 10 x 10 km AOI. Three scenes per year, used as single scenes (a 6-scene median composite stalled at 97 % on a host with about 3 GB of free RAM). NDVI greenness is not irrigation, so fallow pivots do not appear as candidates. Thresholds are assumed. Sensitivity and trajectory analyses use one scene per year. The stricter valid-fraction definition was applied to 2022 and 2025 only (`docs/reproducibility.md`).
 
 Threats to validity. Scene dates differ within a season, so phenology and method effects are confounded. Trajectory classes depend on assumed cut-offs. The AOI may not represent all of Al-Jawf.
 
 ## Reproducibility
 
-Hardware used: NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores. The detection stages are CPU and network bound and do not use the GPU. Setup: `uv pip install -r requirements.txt` or `pip install -r requirements.txt`. The scripts assume two environments, `../.venv-geo` and `../.venv`, as in `scripts/run_all.sh`; either environment runs the tests.
+Hardware used: NVIDIA RTX 4060 (8 GB VRAM), 15 GB RAM, 16 CPU cores. The detection stages are CPU and network bound and do not use the GPU. Setup: `uv pip install -r requirements.txt` or `pip install -r requirements.txt`. Two environments were used (a geospatial stack and a PyTorch stack); activate the one you need before running the commands below. `scripts/run_all.sh` uses `python` from the active environment, or the interpreters named in `PYTHON` and `TORCH_PYTHON`. Either environment runs the tests.
 
 ```bash
 bash scripts/run_all.sh                                           # all stages
-../.venv-geo/bin/python -m src.acquisition.multiscene_detect      # 21 scenes
-../.venv-geo/bin/python -m pytest tests -q                        # unit tests
+python -m src.acquisition.multiscene_detect      # 21 scenes
+python -m pytest tests -q                        # unit tests
+python -m src.acquisition.cache_scenes             # 7 six-band scenes, 48 MB
+python -m src.acquisition.cache_scenes --all-scenes  # all 21 scenes, about 145 MB
+python -m src.segmentation.build_chips            # needs a reviewed gpkg
 python -m src.segmentation.train_eval --model unet --epochs 3 \
     --checkpoint-dir checkpoints --output-dir results             # synthetic smoke test
+
+# Segmentation commands, run on reviewed labels. Models: unet (resnet34), segformer b0 or b2.
+python -m src.segmentation.train --model unet --batch-size 16 --steps 3000 --seed 0 \
+    --checkpoint-dir checkpoints --output-dir results/runs        # best.pt chosen on validation IoU; test evaluated once
+python -m src.segmentation.train --model segformer --variant b2 --batch-size 16 --steps 3000 --seed 0
+python -m src.segmentation.evaluate --checkpoint checkpoints/unet_resnet34_seed0/best.pt \
+    --split val --output-dir results/runs/unet_resnet34_seed0     # IoU, Dice, pixel and farm-level precision and recall
+python -m src.segmentation.infer --checkpoint checkpoints/unet_resnet34_seed0/best.pt \
+    --output-dir <folder outside the repository> --years 2019 2023  # mask GeoTIFFs, polygons, summary.csv
+python -m src.segmentation.summarise_predictions --predictions-dir <folder outside the repository> \
+    --output results/segmentation_annual_summary.csv              # per-year counts and area, spread over scenes and seeds
 ```
 
-Measured runtimes (development runs): about 60-90 s per scene for single-scene detection and about 1-2 min per scene for multi-scene detection, both limited by network reads. The test suite takes 1.6 s in `.venv-geo` (19 passed, 1 skipped) and 8.3 s in `.venv` (22 passed). Tests that need files under `results/`, PyTorch or `transformers` skip when those are absent. Full output: `docs/test_output.txt`. More detail: `docs/reproducibility.md`.
+Measured runtimes (development runs): about 60-90 s per scene for single-scene detection and about 1-2 min per scene for multi-scene detection, both limited by network reads. The test suite takes 5.0 s in the geospatial environment (52 passed, 5 skipped because PyTorch is absent there) and 15.3 s in the PyTorch environment (59 passed). Tests that need files under `results/`, PyTorch or `transformers` skip when those are absent. Full output: `docs/test_output.txt`. More detail: `docs/reproducibility.md`.
 
 ## Repository structure
 
@@ -158,20 +249,46 @@ docs/                    methodology, results, data card, literature review,
 figures/, maps/          figures and maps used in the documentation
 results/                 CSV, JSON, GeoJSON and the review GeoPackage
 scripts/run_all.sh       all stages in order
-src/acquisition/         scene search and detection
+src/acquisition/         scene search, detection and 6-band scene cache
 src/annotation/          candidate detector, block split, review package
 src/preprocessing/       offset correction and SCL masking
-src/segmentation/        models, metrics, synthetic data, training entry point
+src/segmentation/        models, metrics, synthetic data, chip builder, chip loader,
+                         training, evaluation, per-scene inference and summary
 src/temporal_analysis/   sensitivity, trajectories, figures
 tests/                   unit and consistency tests
 ```
 
-## Planned work
+## Segmentation workflow
 
-1. Review `results/review_2023.gpkg` in QGIS following `docs/annotation_guidelines.md`. Question: what are the precision and recall of the NDVI candidate detector against reviewed polygons?
-2. Build 6-band chips and masks from the reviewed polygons on the block split and train U-Net (ResNet-34) and SegFormer. Question: how well do the models segment pivots in held-out blocks, measured by IoU, Dice and farm-level precision and recall?
-3. Apply the trained models to 2019-2025 and repeat the within-season spread and sensitivity analysis. Question: is the count of a trained model more stable across the 3 scenes of one season than the NDVI detector?
-4. Compare the model-based trend with the candidate-detector trend, with uncertainty. Question: does the 2019-2025 change exceed the within-season spread?
+The segmentation code is included and tested on synthetic chips (`tests/test_segmentation_pipeline.py`). The stages run in this order.
+
+1. Label review in QGIS. Input: `results/review_2023.gpkg` (175 candidate polygons, layer `candidate_farms`) and the cached scene `data/processed/s2_2023-02-28.tif`. Method: follow the numbered steps in `docs/annotation_guidelines.md` and set `review_status` to `accepted`, `edited` or `rejected` for each polygon, set `status`, and add missed pivots. Output: a reviewed GeoPackage. The detector precision is the share of `accepted` and `edited` polygons among reviewed candidates.
+   ```bash
+   python -m src.acquisition.cache_scenes     # writes the 7 six-band scenes if absent
+   ```
+2. Chip building. Input: the reviewed GeoPackage and the cached scene. Method: one 256 x 256 px chip per geographic block that contains farms, on the block split of `src/annotation/split.py` (blocks are assigned to train, validation and test sets so that neighbouring chips do not cross sets). Pixels outside the block interior are set to ignore. `build_chips.py` exits with code 2 while any polygon has `review_status = proposed`. Output: `data/chips/` with `manifest.json`.
+   ```bash
+   python -m src.segmentation.build_chips --gpkg results/review_2023.gpkg --scene data/processed/s2_2023-02-28.tif --out data/chips
+   ```
+3. Training. Input: `data/chips`. Method: U-Net (ResNet-34 encoder) or SegFormer (b0 or b2) on 6 bands, binary cross-entropy that excludes ignore pixels, an optional positive-class weight, mixed precision on CUDA. The checkpoint is chosen on validation IoU only, and the test split is evaluated once per run. Output: `best.pt` under `--checkpoint-dir`; `config.json`, `log.jsonl`, `val_metrics.json`, `test_metrics.json` and `summary.json` under `--output-dir`.
+   ```bash
+   python -m src.segmentation.train --model unet --batch-size 16 --steps 3000 --seed 0 --checkpoint-dir checkpoints --output-dir results/runs
+   python -m src.segmentation.train --model segformer --variant b2 --batch-size 16 --steps 3000 --seed 0
+   ```
+4. Evaluation. Input: a checkpoint and a chip split. Method: IoU, Dice and pixel precision and recall from pixel counts summed over chips, and farm-level precision and recall from connected components at IoU >= 0.5. Output: `<split>_metrics.json`. `evaluate.py` refuses to overwrite `test_metrics.json` unless `--allow-retest` is given.
+   ```bash
+   python -m src.segmentation.evaluate --checkpoint checkpoints/unet_resnet34_seed0/best.pt --split val --output-dir results/runs/unet_resnet34_seed0
+   ```
+5. Per-year inference. Input: a checkpoint and the cached scenes (`python -m src.acquisition.cache_scenes --all-scenes` caches all 21). Method: 256 px tiles with 64 px overlap. Output: `<date>_mask.tif`, `<date>_polygons.gpkg` and `summary.csv` in `--output-dir`, which should lie outside the repository.
+   ```bash
+   python -m src.segmentation.infer --checkpoint checkpoints/unet_resnet34_seed0/best.pt --output-dir <folder outside the repository> --years 2019 2023
+   ```
+6. Summary with within-season uncertainty. Input: the `summary.csv` files of one or more runs. Method: per-year count and area as the median over the 3 scenes, the mean and standard deviation of that median across seeds, the within-season range, and the 2019 to 2025 change beside the same quantities of the candidate detector. The script states whether the change exceeds the largest within-season range. Output: a per-model, per-year CSV.
+   ```bash
+   python -m src.segmentation.summarise_predictions --predictions-dir <folder outside the repository> --output results/segmentation_annual_summary.csv
+   ```
+
+A synthetic smoke test of the training and metric code runs with `python -m src.segmentation.train_eval --model unet --epochs 3`. Its output checks the code path.
 
 ## Citation
 

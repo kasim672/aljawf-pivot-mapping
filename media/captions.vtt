@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00:00.110 --> 00:00:04.620
+Can one satellite count show a trend
+in center-pivot irrigation in Al-Jawf,
+
+00:00:05.230 --> 00:00:06.130
+Saudi Arabia?
+
+00:00:06.470 --> 00:00:08.820
+The data are Sentinel-2 scenes of Al-Jawf.
+
+00:00:09.590 --> 00:00:12.180
+Of 1,207 scenes listed,
+
+00:00:12.390 --> 00:00:13.600
+21 were processed.
+
+00:00:14.050 --> 00:00:16.240
+The detector thresholds NDVI,
+
+00:00:16.550 --> 00:00:19.020
+a vegetation index,
+and keeps round shapes.
+
+00:00:19.510 --> 00:00:21.180
+It reports counts and tracks.
+
+00:00:21.690 --> 00:00:25.140
+Three scenes from 2019 gave 162,
+
+00:00:25.650 --> 00:00:26.550
+202
+
+00:00:26.870 --> 00:00:28.640
+and 311 candidates.
+
+00:00:28.990 --> 00:00:31.220
+That is 1.92 times.
+
+00:00:31.910 --> 00:00:36.360
+Threshold choice moves one
+scene's count by 45 to 124.
+
+00:00:37.230 --> 00:00:42.920
+The default-setting change
+from 2019 to 2025 is minus 18.
+
+00:00:43.350 --> 00:00:44.980
+Of 504 tracks,
+
+00:00:45.410 --> 00:00:50.080
+330 are in at most 2 of 7
+years, and 69 in at least 5.
+
+00:00:50.470 --> 00:00:54.940
+The results describe the candidate
+detector's output for 21 scenes,
+
+00:00:55.230 --> 00:00:57.840
+2019 to 2025.
